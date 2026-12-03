@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="LecturaViva: aventura de lectura y análisis de literatura latinoamericana.">
+<title>LecturaViva</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday-playful: a reading adventure for 12–17 year olds
+   IDEA a reading quest map: each text is a station on a winding path, words are treasures
+   PICTURE the adventure map with stations, the avatar standing on the current one
+   COLOUR deep violet sky, sunny yellow and coral for rewards, mint for correct, calm paper for reading
+   TYPE Baloo 2 for titles and game UI, Nunito for interface, Literata for the literary texts
+   LAYOUT laptop: map full width under a compact hero, side panel with XP; phone: map stacks vertically */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ff,#130b2b);--sky:light-dark(#3a1c8c,#24125c);--sky2:light-dark(#5b2fd6,#3a1c8c);--ink:light-dark(#1d1240,#f1edff);--soft:light-dark(#5a4f80,#b8aee0);--card:light-dark(#ffffff,#1e1442);--line:light-dark(#e2dcf7,#352a66);--sun:#ffc93c;--coral:#ff6b4a;--mint:#16c79a;--sea:#2aa7ff;--pink:#ff5fa2;--paper:light-dark(#fffaf0,#221a3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1280px;margin:0 auto}
+header{background:var(--sky);color:#fff;position:sticky;top:0;z-index:20}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:10px}
+.logo{font:800 26px/1 "Baloo 2",system-ui,sans-serif;display:flex;align-items:center;gap:8px;background:none;border:0;color:#fff;padding:0}
+.logo i{width:34px;height:34px;border-radius:10px;background:var(--sun);display:grid;place-items:center;color:var(--sky);font-style:normal;transform:rotate(-8deg)}
+nav{display:flex;flex-wrap:wrap;gap:2px}
+nav button{background:none;border:0;color:#d9ceff;font-weight:700;padding:8px 12px;border-radius:12px;min-height:42px}
+nav button:hover{background:rgba(255,255,255,.12);color:#fff}
+nav button[aria-current=true]{background:var(--sun);color:var(--sky)}
+.hud{margin-left:auto;display:flex;align-items:center;gap:10px;font-weight:800}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.pill b{color:var(--sun)}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 18px "Baloo 2",sans-serif;color:#fff;border:3px solid #fff;flex:none}
+main{padding-block:22px 48px;min-height:70vh}
+h1{font:800 clamp(30px,4.2vw,46px)/1.05 "Baloo 2",system-ui,sans-serif;letter-spacing:-.01em;margin:0 0 6px}
+h2{font:800 24px/1.15 "Baloo 2",sans-serif;margin:0 0 8px}
+h3{font:800 19px/1.2 "Baloo 2",sans-serif;margin:0 0 4px}
+.lead{color:var(--soft);margin:0 0 18px;max-width:66ch;font-size:17px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:16px;border:0;background:var(--coral);color:#fff;font:800 17px "Baloo 2",sans-serif;box-shadow:0 5px 0 #c94529;transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 7px 0 #c94529}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #c94529}
+.btn.alt{background:var(--card);color:var(--sky2);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.btn.mint{background:var(--mint);box-shadow:0 5px 0 #0e8f6e}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+/* hero + map */
+.hero{background:linear-gradient(160deg,var(--sky),var(--sky2));color:#fff;border-radius:28px;padding:22px clamp(18px,3vw,32px) 8px;position:relative;overflow:hidden}
+.hero-top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;position:relative;z-index:2}
+.hero h1{color:#fff}.hero .lead{color:#e3dbff;margin:0}
+.lvl{min-width:260px;flex:0 1 360px}
+.lvl small{display:flex;justify-content:space-between;font-weight:700;color:#e3dbff}
+.xpbar{height:16px;border-radius:10px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:6px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--sun),var(--coral));border-radius:10px;transition:width .8s cubic-bezier(.2,1.4,.4,1)}
+.map{position:relative;height:460px;margin-top:6px}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.st{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:#fff;width:150px;text-align:center;z-index:2}
+.st .node{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font:800 30px "Baloo 2",sans-serif;border:5px solid #fff;box-shadow:0 7px 0 rgba(0,0,0,.25);transition:transform .2s}
+.st:hover .node{transform:scale(1.08) rotate(-4deg)}
+.st.lock{cursor:not-allowed}.st.lock .node{background:#6d5bb5!important;border-color:#9c8fd6;color:#c9bff0}
+.st .node{position:relative}
+.st.done .node::after{content:"✓";position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;background:var(--mint);font-size:18px;display:grid;place-items:center;border:3px solid #fff}
+.st b{font:800 16px/1.1 "Baloo 2",sans-serif}.st span{font-size:13px;color:#d9ceff;font-weight:700}
+.st.now .node{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.me{position:absolute;z-index:3;transform:translate(-50%,-128px);transition:left .9s cubic-bezier(.3,1.3,.5,1),top .9s cubic-bezier(.3,1.3,.5,1);pointer-events:none}
+.me .av{width:46px;height:46px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.me::after{content:"Estás aquí";position:absolute;left:50%;top:-24px;transform:translateX(-50%);background:var(--sun);color:var(--sky);font:800 12px Nunito;padding:2px 8px;border-radius:8px;white-space:nowrap}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tip{display:flex;gap:14px;align-items:center;margin-top:18px}
+.tip .bubble{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px 16px;position:relative}
+/* reader */
+.reader{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+.page{background:var(--paper);border-radius:24px;padding:clamp(20px,4vw,42px);border:2px solid var(--line);position:relative}
+.page .tag{position:absolute;top:-14px;left:24px;background:var(--mv);color:#fff;font:800 13px Nunito;padding:4px 12px;border-radius:10px}
+.poem{font:400 clamp(19px,2.2vw,24px)/2 Literata,Georgia,serif;white-space:pre-line}
+.prose{font:400 clamp(18px,2vw,22px)/1.85 Literata,Georgia,serif}
+.w{font:inherit;color:inherit;background:linear-gradient(transparent 55%,color-mix(in srgb,var(--sun) 70%,transparent) 55%);border:0;border-bottom:3px dotted var(--coral);padding:0 2px;border-radius:3px;transition:background .3s}
+.w:hover{background:color-mix(in srgb,var(--sun) 60%,transparent)}
+.w.seen{background:linear-gradient(transparent 55%,color-mix(in srgb,var(--mint) 45%,transparent) 55%);border-bottom-color:var(--mint)}
+.wcard{perspective:900px}
+.flip{position:relative;min-height:230px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.2,.4,1)}
+.flip.on{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;padding:20px;display:flex;flex-direction:column;justify-content:center}
+.front{background:repeating-linear-gradient(45deg,var(--sky2) 0 14px,var(--sky) 14px 28px);color:#fff;text-align:center;align-items:center}
+.front b{font:800 22px "Baloo 2",sans-serif}
+.back{background:var(--card);border:3px solid var(--sun);transform:rotateY(180deg)}
+.back h3{font-size:26px;color:var(--coral)}
+.found{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.found span{width:30px;height:30px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:800;font-size:14px}
+.found span.on{background:var(--mint);color:#fff;animation:pop .5s}
+.ctx{margin-top:16px}
+.ctx dt{font-weight:800;margin-top:8px}.ctx dd{margin:0;color:var(--soft)}
+/* quiz */
+.qbox{max-width:760px;margin:0 auto}
+.dots{display:flex;gap:8px;margin:10px 0 16px}
+.dots i{flex:1;height:10px;border-radius:6px;background:var(--line);transition:background .4s}
+.dots i.ok{background:var(--mint)}.dots i.no{background:var(--coral)}.dots i.cur{background:var(--sun)}
+.lv{display:inline-block;font:800 13px Nunito;padding:4px 12px;border-radius:10px;color:#fff}
+.q{font:800 clamp(21px,2.6vw,27px)/1.25 "Baloo 2",sans-serif;margin:12px 0 6px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border-radius:18px;border:3px solid var(--line);background:var(--card);font-weight:700;font-size:17px;min-height:56px;transition:transform .15s,border-color .2s}
+.opt:hover:not(:disabled){transform:translateX(6px);border-color:var(--sky2)}
+.opt .k{width:32px;height:32px;border-radius:10px;background:var(--line);display:grid;place-items:center;font:800 16px "Baloo 2";flex:none}
+.opt.good{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 16%,var(--card));animation:pop .45s}
+.opt.good .k{background:var(--mint);color:#fff}
+.opt.bad{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--card));animation:shake .45s}
+.opt.bad .k{background:var(--coral);color:#fff}
+.fb{margin-top:16px;padding:16px 18px;border-radius:18px;font-weight:600;animation:rise .4s}
+.fb.ok{background:color-mix(in srgb,var(--mint) 18%,var(--card));border:2px solid var(--mint)}
+.fb.no{background:color-mix(in srgb,var(--sun) 22%,var(--card));border:2px solid var(--sun)}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+/* figuras */
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin-top:16px}
+.bin{border:3px dashed var(--bc);border-radius:20px;padding:12px;min-height:120px;background:color-mix(in srgb,var(--bc) 10%,var(--card));text-align:left;transition:transform .2s,background .2s}
+.bin.hot{transform:scale(1.03);background:color-mix(in srgb,var(--bc) 25%,var(--card))}
+.bin h3{color:var(--bc)}.bin p{margin:0 0 6px;font-size:13px;color:var(--soft)}
+.chip{display:block;width:100%;text-align:left;font:400 17px/1.4 Literata,serif;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 14px;margin-top:8px;transition:transform .15s}
+.chip.sel{border-color:var(--sun);transform:scale(1.02);box-shadow:0 6px 0 var(--sun)}
+.chip.ok{border-color:var(--mint)}.chip.no{border-color:var(--coral);animation:shake .45s}
+.chip.small{font-size:14px;padding:6px 10px}
+/* memorama */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:820px;margin:16px auto 0}
+.mc{display:block;width:100%;aspect-ratio:4/3;perspective:700px;background:none;border:0;padding:0}
+.mc .in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .5s}
+.mc.open .in,.mc.got .in{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:grid;place-items:center;padding:8px;text-align:center;font-weight:800}
+.mc .f{background:repeating-linear-gradient(-45deg,var(--coral) 0 10px,#ff8466 10px 20px);color:#fff;font:800 30px "Baloo 2"}
+.mc .b{background:var(--card);border:3px solid var(--sky2);transform:rotateY(180deg);font-size:clamp(12px,1.5vw,16px);line-height:1.2}
+.mc.got .b{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 15%,var(--card))}
+.mc .b.t{font:800 clamp(15px,2vw,21px) Literata,serif;color:var(--coral)}
+/* progreso */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:14px}
+.stat b{display:block;font:800 36px/1 "Baloo 2",sans-serif;color:var(--sky2)}
+.badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.badge{border-radius:20px;padding:14px;text-align:center;background:var(--card);border:2px dashed var(--line);color:var(--soft)}
+.badge .ic{width:62px;height:62px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font:800 26px "Baloo 2";background:var(--line);color:var(--soft)}
+.badge.on{border:2px solid var(--sun);color:var(--ink);background:color-mix(in srgb,var(--sun) 14%,var(--card))}
+.badge.on .ic{background:var(--sun);color:var(--sky)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;padding:8px;border-bottom:3px solid var(--sky2);font-weight:800}
+td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}td:first-child{white-space:normal}
+/* overlays */
+.xpfly{position:fixed;z-index:60;font:800 26px "Baloo 2",sans-serif;color:var(--sun);-webkit-text-stroke:1px var(--sky);pointer-events:none;animation:fly 1.2s ease-out forwards}
+@keyframes fly{0%{opacity:0;transform:translateY(0) scale(.6)}20%{opacity:1;transform:translateY(-10px) scale(1.2)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(19,11,43,.6);display:grid;place-items:center;padding:16px;animation:rise .3s}
+.modal .card{max-width:440px;width:100%;text-align:center;animation:pop .5s}
+.modal .big{width:110px;height:110px;margin:0 auto 10px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 46px "Baloo 2";color:var(--sky);box-shadow:0 0 0 10px color-mix(in srgb,var(--sun) 30%,transparent);animation:spin 1s ease-out}
+@keyframes spin{from{transform:rotate(-200deg) scale(.3)}to{transform:none}}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
+.avs{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:12px 0}
+.avs button{border:4px solid transparent;border-radius:50%;padding:0;background:none}
+.avs button[aria-pressed=true]{border-color:var(--sun);transform:scale(1.12)}
+input[type=text]{font:700 17px Nunito;padding:12px 14px;border-radius:14px;border:3px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+footer{color:var(--soft);font-size:14px;padding-block:18px 28px;border-top:2px solid var(--line)}
+[hidden]{display:none!important}
+@media(max-width:860px){.reader{grid-template-columns:1fr}.hud .pill.hide{display:none}}
+@media(max-width:640px){.map{height:auto;display:flex;flex-direction:column;gap:18px;padding:12px 0 18px}.map svg,.me{display:none}.st{position:static;transform:none;flex-direction:row;width:auto;text-align:left;gap:14px}.st .node{width:64px;height:64px;font-size:24px}.mem{grid-template-columns:repeat(3,minmax(0,1fr))}.hud{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <button class="logo" data-v="mapa" aria-label="LecturaViva, ir al mapa"><i>L</i>LecturaViva</button>
+  <nav id="nav"></nav>
+  <div class="hud" id="hud"></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer class="wrap">LecturaViva · proyecto académico de Lengua y Literatura. Contenido publicado bajo la responsabilidad de [Nombre del estudiante]: los textos son de dominio público (autores fallecidos hace más de 70 años), los nombres del curso de ejemplo son ficticios y el sistema solo pide un apodo; tu avance se guarda únicamente en este navegador.</footer>
+<canvas id="cf" hidden></canvas>
+
+<script>
+{
+const MV={Modernismo:'#ff5fa2',Romanticismo:'#2aa7ff'};
+const TEXTS=[
+ {id:'sonatina',t:'Sonatina',a:'Rubén Darío',y:1896,mov:'Modernismo',lv:'1.º BGU',kind:'poem',
+  body:'La princesa está triste… ¿qué tendrá la princesa?\nLos suspiros se escapan de su [boca de fresa],\nque ha perdido la risa, que ha perdido el color.\nLa princesa está pálida en su [silla de oro],\nestá mudo el teclado de su [clave] sonoro,\ny en un vaso, olvidada, [se desmaya] una flor.',
+  gl:{'boca de fresa':['Labios rojos y delicados.','Es una metáfora: compara los labios con una fresa sin usar «como».'],'silla de oro':['Trono o asiento de lujo de la realeza.','Nos sitúa en un palacio refinado, típico del Modernismo.'],'clave':['Clavicordio: instrumento de teclado anterior al piano.','¡Ojo! Hoy «clave» es contraseña; en 1896 era un instrumento de los salones nobles.'],'se desmaya':['Se marchita, pierde fuerza y color.','La flor «se desmaya» como una persona: es una personificación de la tristeza.']},
+  ctx:[['Movimiento','Modernismo (aprox. 1888–1916)'],['Rasgos','Musicalidad, palacios y princesas, exotismo, huida de la realidad.'],['Autor','Rubén Darío (Nicaragua, 1867–1916), padre del Modernismo.']],
+  q:[['Literal','¿Cómo está la princesa al comienzo del poema?',['Feliz y cantando','Triste y pálida','Enojada con el rey','Dormida en su jardín'],1,'El poema lo dice directamente: «está triste» y «está pálida».','Busca los adjetivos que describen a la princesa.'],
+     ['Inferencial','¿Qué sugiere la flor que «se desmaya» en el vaso?',['Que nadie riega las plantas','Que la princesa, como la flor, se apaga por la tristeza','Que hace demasiado calor','Que la flor es venenosa'],1,'La flor olvidada refleja el ánimo de la princesa: ambas se marchitan.','¿A quién se parece esa flor olvidada?'],
+     ['Crítico','¿Por qué el lujo del palacio hace más fuerte la tristeza?',['Muestra que la riqueza no basta para ser feliz','Porque el oro es frío','Porque critica a los músicos','Porque la princesa quiere ser pobre'],0,'Darío contrasta el oro y la música con el vacío interior: tenerlo todo no da alegría.','Compara lo que la princesa TIENE con lo que SIENTE.']]},
+ {id:'marti',t:'Versos sencillos (I)',a:'José Martí',y:1891,mov:'Modernismo',lv:'1.º BGU',kind:'poem',
+  body:'Yo soy un hombre sincero\nde donde crece [la palma],\ny antes de morirme quiero\n[echar mis versos del alma].\n\nYo vengo de todas partes,\ny hacia todas partes voy:\narte soy entre las artes,\nen los montes, [monte soy].',
+  gl:{'la palma':['La palma real, árbol símbolo de Cuba.','Martí nombra su patria sin decir «Cuba»: sus lectores lo entendían al instante.'],'echar mis versos del alma':['Expresar con total sinceridad lo que siente.','«Echar» aquí es sacar y compartir, no tirar.'],'monte soy':['El poeta se funde con la naturaleza.','Metáfora: se identifica con el paisaje de su tierra.']},
+  ctx:[['Movimiento','Modernismo, con forma popular y sencilla'],['Rasgos','Versos de ocho sílabas, tono íntimo, amor a la patria y a la libertad.'],['Autor','José Martí (Cuba, 1853–1895), poeta y líder de la independencia cubana.']],
+  q:[['Literal','¿Cómo se describe el poeta en el primer verso?',['Como un hombre sincero','Como un rey','Como un viajero cansado','Como un soldado'],0,'El primer verso lo dice: «Yo soy un hombre sincero».','Lee solo el primer verso.'],
+     ['Inferencial','¿A qué lugar se refiere «de donde crece la palma»?',['A cualquier playa','A Cuba, su tierra natal','A un jardín botánico','A España'],1,'La palma real es el símbolo de Cuba, la patria de Martí.','Revisa el glosario de «la palma».'],
+     ['Crítico','¿Qué muestra «Yo vengo de todas partes, y hacia todas partes voy»?',['Que se pierde con facilidad','Una identidad universal: se siente parte de todo el mundo','Que odia viajar','Que no tiene casa'],1,'La antítesis vengo/voy expresa una identidad abierta y universal.','No lo tomes al pie de la letra: ¿qué quiere decir de sí mismo?']]},
+ {id:'maria',t:'María (inicio)',a:'Jorge Isaacs',y:1867,mov:'Romanticismo',lv:'2.º BGU',kind:'prose',
+  body:'Era yo niño aún cuando me alejaron de la [casa paterna] para que [diera principio] a mis estudios en el colegio del doctor Lorenzo María Lleras, establecido en Bogotá hacía pocos años.',
+  gl:{'casa paterna':['La casa de los padres, el hogar familiar.','En el siglo XIX subraya el apego a la familia y a la hacienda.'],'diera principio':['Comenzara, iniciara.','Forma culta de la época; hoy diríamos «empezara».']},
+  ctx:[['Movimiento','Romanticismo (siglo XIX)'],['Rasgos','Sentimientos intensos, amor idealizado, naturaleza que acompaña las emociones.'],['Autor','Jorge Isaacs (Colombia, 1837–1895). María es una de las novelas más leídas de Hispanoamérica.']],
+  q:[['Literal','¿Por qué alejaron al narrador de su casa?',['Para trabajar en Bogotá','Para iniciar sus estudios en un colegio','Por una guerra','Para casarse'],1,'El texto dice: «para que diera principio a mis estudios».','Busca la palabra «para».'],
+     ['Inferencial','¿Quién narra la historia?',['Alguien que recuerda su propia infancia','El doctor Lleras','Un narrador que no participa','María'],0,'Usa la primera persona («Era yo niño»): es un narrador protagonista que recuerda.','Fíjate en el pronombre «yo».'],
+     ['Crítico','¿Qué efecto busca el autor al empezar con un recuerdo de la niñez?',['Explicar las leyes de la época','Despertar nostalgia y cercanía','Describir Bogotá con datos','Criticar la educación'],1,'El recuerdo infantil crea un tono nostálgico, muy propio del Romanticismo.','¿Qué sientes tú al recordar tu infancia?']]}];
+const LVPTS={Literal:10,Inferencial:15,'Crítico':25};
+const LVC={Literal:'#2aa7ff',Inferencial:'#ff8a3d','Crítico':'#ff5fa2'};
+const FIG=[['Los suspiros se escapan de su boca de fresa','Metáfora'],['que ha perdido la risa, que ha perdido el color','Anáfora'],['y en un vaso, olvidada, se desmaya una flor','Personificación'],['Yo vengo de todas partes, / y hacia todas partes voy','Antítesis'],['en los montes, monte soy','Metáfora']];
+const FB=[['Metáfora','#ff5fa2','Identifica algo real con algo imaginario, sin «como».'],['Anáfora','#2aa7ff','Repite palabras al inicio de versos o frases.'],['Personificación','#16c79a','Da cualidades humanas a cosas o animales.'],['Antítesis','#ff8a3d','Contrapone ideas opuestas.']];
+const MEM=[['clave','clavicordio'],['se desmaya','se marchita'],['la palma','símbolo de Cuba'],['casa paterna','hogar de los padres'],['diera principio','comenzara'],['boca de fresa','labios rojos']];
+const AVC=['#ff6b4a','#ff5fa2','#16c79a','#2aa7ff','#ffb21a','#8b5cf6'];
+const LEVELS=['Lector curioso','Explorador de versos','Detective literario','Crítico en formación','Maestro de la palabra'];
+const BADGES=[['first','Primera lectura','Lee tu primer texto completo','1'],['words','Cazapalabras','Descubre las 9 palabras de época','9'],['critic','Mente crítica','Acierta 3 preguntas críticas','3'],['poet','Ojo poético','5 de 5 en figuras literarias','5'],['memory','Memoria de época','Completa el memorama','M'],['all','Gran lector','Completa todas las estaciones','★']];
+const CLASS=[['Ana Lucía Torres',3,9.0,'5/5'],['Carlos Mendoza',1,5.6,'2/5'],['Diego Salazar',2,7.8,'4/5'],['Valeria Cedeño',3,8.9,'5/5']];
+const fresh=()=>({name:'',av:0,xp:0,read:{},seen:{},quiz:{},fig:null,mem:null,badges:{},days:[],earned:{}});
+const earn=(k,n,el)=>{if(S.earned[k])return;S.earned[k]=1;addXP(n,el)};
+let S=fresh();
+try{const d=JSON.parse(localStorage.getItem('lv2')||'null');if(d)S=Object.assign(fresh(),d)}catch(e){}
+const save=()=>{try{localStorage.setItem('lv2',JSON.stringify(S))}catch(e){}};
+const today=new Date().toISOString().slice(0,10);
+if(S.name&&!S.days.includes(today)){S.days.push(today);save()}
+const nf=n=>String(n).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const lvl=()=>Math.min(Math.floor(S.xp/100),LEVELS.length-1);
+const streak=()=>{let n=0,d=new Date();for(;;){const k=d.toISOString().slice(0,10);if(S.days.includes(k)){n++;d.setDate(d.getDate()-1)}else break}return n};
+const qDone=id=>{const r=S.quiz[id];return r&&r.length===3&&r.every(x=>x)};
+const qScore=id=>{const r=S.quiz[id];if(!qDone(id))return null;return Math.round(r.filter(x=>x.first).length/3*100)/10};
+const glTotal=TEXTS.reduce((n,t)=>n+Object.keys(t.gl).length,0);
+const glSeen=()=>Object.keys(S.seen).length;
+const figScore=()=>S.fig?Math.round(S.fig.filter(Boolean).length/FIG.length*100)/10:null;
+const avg=()=>{const v=TEXTS.map(t=>qScore(t.id)).filter(x=>x!==null);if(S.fig)v.push(figScore());return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null};
+const STATIONS=[...TEXTS.map(t=>({id:t.id,label:t.t,sub:t.a,icon:t.t[0],col:MV[t.mov],done:()=>S.read[t.id]&&qDone(t.id),go:()=>{cur=t.id;go('lector')}})),
+ {id:'fig',label:'Figuras literarias',sub:'Juego de clasificar',icon:'F',col:'#ff8a3d',done:()=>!!S.fig,go:()=>go('figuras')},
+ {id:'mem',label:'Memorama de época',sub:'Juego de memoria',icon:'M',col:'#16c79a',done:()=>!!S.mem,go:()=>go('memorama')},
+ {id:'end',label:'Cofre final',sub:'Insignia Gran lector',icon:'★',col:'#ffc93c',done:()=>!!S.badges.all,go:()=>go('avance')}];
+const unlocked=i=>i===0||STATIONS[i-1].done();
+let view='mapa',cur='sonatina',word=null,qi=0,qsel=null,figSel=null,figTmp={},memSt=null,role='est';
+const app=document.getElementById('app'),nav=document.getElementById('nav'),hud=document.getElementById('hud');
+const avatar=(i,n,s)=>`<span class="av" style="background:${AVC[i]};${s||''}">${esc((n||'?')[0].toUpperCase())}</span>`;
+/* effects */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fly(txt,el){const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0};const d=document.createElement('div');d.className='xpfly';d.textContent=txt;d.style.left=(r.left+r.width/2-30)+'px';d.style.top=(r.top-10)+'px';document.body.appendChild(d);setTimeout(()=>d.remove(),1300)}
+function confetti(){if(RM)return;const c=document.getElementById('cf');c.hidden=false;const x=c.getContext('2d');c.width=innerWidth;c.height=innerHeight;const cols=['#ffc93c','#ff6b4a','#16c79a','#2aa7ff','#ff5fa2','#8b5cf6'];const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/2.4,vx:(Math.random()-.5)*16,vy:Math.random()*-14-4,s:6+Math.random()*7,r:Math.random()*6,c:cols[Math.floor(Math.random()*6)]}));let t=0;const step=()=>{x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});if(++t<110)requestAnimationFrame(step);else{x.clearRect(0,0,c.width,c.height);c.hidden=true}};step()}
+let queue=[];
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="card">${html}<p style="margin-top:16px"><button class="btn" data-close>¡Genial!</button></p></div>`;document.body.appendChild(m);m.querySelector('[data-close]').focus()}
+function addXP(n,el){const before=lvl();S.xp+=n;fly('+'+n+' XP',el);if(lvl()>before)queue.push(()=>{confetti();modal(`<div class="big">${lvl()+1}</div><h2>¡Subiste de nivel!</h2><p>Ahora eres <b>${LEVELS[lvl()]}</b>.</p>`)})}
+function badge(id){if(S.badges[id])return;S.badges[id]=1;const b=BADGES.find(x=>x[0]===id);queue.push(()=>{confetti();modal(`<div class="big">${b[3]}</div><h2>Nueva insignia</h2><p><b>${b[1]}</b><br>${b[2]}</p>`)})}
+function checkBadges(){if(Object.keys(S.read).length)badge('first');if(glSeen()>=glTotal)badge('words');if(TEXTS.filter(t=>S.quiz[t.id]&&S.quiz[t.id][2]&&S.quiz[t.id][2].first).length>=3)badge('critic');if(S.fig&&S.fig.every(Boolean))badge('poet');if(S.mem)badge('memory');if(STATIONS.slice(0,5).every(s=>s.done()))badge('all')}
+function flush(){save();checkBadges();save();if(queue.length&&!document.querySelector('.modal')){setTimeout(()=>{const f=queue.shift();f&&f()},500)}}
+/* views */
+const VIEWS=[['mapa','Mapa'],['lector','Leer'],['quiz','Retos'],['figuras','Figuras'],['memorama','Memorama'],['avance','Mi avance'],['docente','Docente']];
+function navR(){nav.innerHTML=VIEWS.map(([k,l])=>`<button data-v="${k}" aria-current="${k===view}">${l}</button>`).join('');
+ hud.innerHTML=S.name?`<span class="pill hide">Racha <b>${streak()}</b> d</span><span class="pill">Nivel <b>${lvl()+1}</b> · <b>${S.xp}</b> XP</span>${avatar(S.av,S.name)}`:''}
+function mapa(){const pct=S.xp%100;const ni=STATIONS.findIndex((s,i)=>unlocked(i)&&!s.done());const now=ni<0?STATIONS.length-1:ni;
+ const P=[[10,78],[27,40],[45,76],[62,38],[78,74],[92,40]];
+ return `<section class="hero"><div class="hero-top"><div><h1>¡Hola, ${esc(S.name)}!</h1><p class="lead">Recorre el mapa: cada estación es una lectura o un juego. Descubre palabras de época, supera retos y gana insignias.</p></div>
+ <div class="lvl"><small><span>Nivel ${lvl()+1} · ${LEVELS[lvl()]}</span><span>${pct}/100 XP</span></small><div class="xpbar"><i style="width:${lvl()===LEVELS.length-1&&S.xp>=500?100:pct}%"></i></div></div></div>
+ <div class="map" id="map"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M10 78 C 18 78, 18 40, 27 40 S 38 76, 45 76 S 55 38, 62 38 S 70 74, 78 74 S 86 40, 92 40" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:16px"/><path d="M10 78 C 18 78, 18 40, 27 40 S 38 76, 45 76 S 55 38, 62 38 S 70 74, 78 74 S 86 40, 92 40" fill="none" stroke="#ffc93c" stroke-dasharray="2 14" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:6px"/></svg>
+ ${STATIONS.map((s,i)=>{const u=unlocked(i)||s.done();return `<button class="st ${u?'':'lock'} ${s.done()?'done':''} ${i===now?'now':''}" style="left:${P[i][0]}%;top:${P[i][1]}%" data-st="${i}" ${u?'':'aria-disabled="true"'}><span class="node" style="background:${s.col}">${u?s.icon:'?'}</span><b>${s.label}</b><span>${u?s.sub:'Bloqueada'}</span></button>`}).join('')}
+ <div class="me" style="left:${P[now][0]}%;top:${P[now][1]}%">${avatar(S.av,S.name)}</div></div></section>
+ <div class="tip"><span class="av" style="background:var(--sun);color:var(--sky);border-color:var(--sun);width:54px;height:54px;font-size:24px">L</span><div class="bubble"><b>Consejo de Lía, tu guía:</b> ${ni<0?'¡Completaste el mapa! Repite los retos para mejorar tu promedio.':ni<3?'Primero toca todas las palabras resaltadas del texto. Luego responde los retos: las preguntas críticas dan más XP.':'Ya leíste los textos. ¡Pon a prueba tu ojo poético y tu memoria!'}</div></div>`}
+function lector(){const t=TEXTS.find(x=>x.id===cur);const ks=Object.keys(t.gl);const body=esc(t.body).replace(/\[(.+?)\]/g,(m,w)=>`<button class="w${S.seen[t.id+'|'+w]?' seen':''}" data-w="${w}">${w}</button>`);const g=word&&t.gl[word];
+ return `<p style="margin:0 0 6px">${TEXTS.map(x=>`<button class="btn ${x.id===cur?'':'alt'}" style="min-height:38px;padding:0 14px;font-size:15px;margin:0 6px 8px 0" data-open="${x.id}">${x.t}</button>`).join('')}</p>
+ <h1>${t.t}</h1><p class="lead">${t.a} · ${t.y}. Toca las palabras subrayadas: cada una esconde su significado de época.</p>
+ <div class="reader" style="--mv:${MV[t.mov]}"><div class="page"><span class="tag">${t.mov}</span><div class="${t.kind}">${body}</div>
+ <p style="margin-top:24px;display:flex;flex-wrap:wrap;gap:10px"><button class="btn ${S.read[t.id]?'mint':''}" id="done">${S.read[t.id]?'✓ Lectura completada':'Terminé de leer (+10 XP)'}</button><button class="btn alt" data-v="quiz">Ir a los retos</button></p></div>
+ <aside><div class="wcard"><div class="flip ${g?'on':''}"><div class="face front"><b>Palabras de época</b><p>Encontraste ${ks.filter(w=>S.seen[t.id+'|'+w]).length} de ${ks.length}</p><div class="found">${ks.map(w=>`<span class="${S.seen[t.id+'|'+w]?'on':''}">${S.seen[t.id+'|'+w]?'✓':'?'}</span>`).join('')}</div></div>
+ <div class="face back">${g?`<small style="color:var(--soft);font-weight:800">En ${t.y} significaba…</small><h3>${word}</h3><p style="margin:4px 0"><b>${g[0]}</b></p><p style="margin:0;color:var(--soft)">${g[1]}</p>`:''}</div></div></div>
+ <div class="card ctx"><h3>Ficha de contexto</h3><dl>${t.ctx.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl></div></aside></div>`}
+function quiz(){const t=TEXTS.find(x=>x.id===cur);const r=S.quiz[t.id]||[];if(qi>2)qi=0;
+ if(qDone(t.id)&&qsel===null&&qi===0&&r.length===3){const sc=qScore(t.id);return `${quizTabs()}<div class="qbox card" style="text-align:center"><div class="modal-static"><div class="big" style="width:120px;height:120px;margin:0 auto;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:800 40px 'Baloo 2';color:var(--sky)">${nf(sc)}</div></div><h2 style="margin-top:12px">Retos de «${t.t}» completados</h2><p>Puntaje sobre 10 (respuestas correctas al primer intento). ${r.map((x,i)=>`<span class="lv" style="background:${LVC[t.q[i][0]]}">${t.q[i][0]} ${x.first?'✓':'↺'}</span>`).join(' ')}</p><p><button class="btn" id="qnext">${TEXTS.findIndex(x=>x.id===cur)<2?'Siguiente lectura':'Ir a Figuras'}</button> <button class="btn alt" id="qagain">Repasar (sin XP)</button></p></div>`}
+ const [lv,p,o,c,ex,hint]=t.q[qi];const ans=r[qi];
+ return `${quizTabs()}<div class="qbox"><div class="dots">${[0,1,2].map(i=>`<i class="${r[i]?(r[i].first?'ok':'no'):i===qi?'cur':''}"></i>`).join('')}</div>
+ <div class="card"><span class="lv" style="background:${LVC[lv]}">Nivel ${lv.toLowerCase()} · ${LVPTS[lv]} XP</span><div class="q">${p}</div>
+ ${o.map((x,j)=>`<button class="opt ${qsel===null?'':j===c&&(qsel===c||ans)?'good':j===qsel?'bad':''}" data-o="${j}" ${ans||qsel===c?'disabled':''}><span class="k">${'ABCD'[j]}</span>${x}</button>`).join('')}
+ ${qsel!==null&&qsel!==c&&!ans?`<div class="fb no"><b>¡Casi!</b> Pista: ${hint} Inténtalo otra vez (ganarás la mitad de XP).</div>`:''}
+ ${ans?`<div class="fb ok"><b>${ans.first?'¡Excelente!':'¡Lo lograste!'}</b> ${ex}</div><p style="text-align:right;margin:14px 0 0"><button class="btn" id="qgo">${qi<2?'Siguiente reto →':'Ver resultado'}</button></p>`:''}</div>
+ <p style="color:var(--soft);font-size:14px;margin-top:10px">Las preguntas críticas dan más XP porque exigen pensar más: lo importante es comprender, no acumular puntos.</p></div>`}
+const quizTabs=()=>`<h1>Retos de comprensión</h1><p>${TEXTS.map(x=>`<button class="btn ${x.id===cur?'':'alt'}" style="min-height:38px;padding:0 14px;font-size:15px;margin:0 6px 8px 0" data-qt="${x.id}">${x.t}${qDone(x.id)?' ✓':''}</button>`).join('')}</p>`;
+function figuras(){const done=S.fig;return `<h1>Figuras literarias</h1><p class="lead">${done?'Así clasificaste los versos.':'Toca un verso y luego la caja de su figura (en computadora también puedes arrastrarlo). Cada acierto vale 8 XP.'}</p>
+ <div class="card"><div style="display:grid;gap:4px">${FIG.map(([v],i)=>figTmp[i]!==undefined&&!done?'':`<button class="chip ${figSel===i?'sel':''} ${done?(done[i]?'ok':'no'):''}" data-f="${i}" draggable="${!done}" ${done?'disabled':''}>«${v}»${done&&!done[i]?` <small style="font-family:Nunito;color:var(--coral);font-weight:800">→ era ${FIG[i][1]}</small>`:''}</button>`).join('')}</div>
+ ${done?'':`<div class="bins">${FB.map(([n,c,d])=>`<button class="bin" style="--bc:${c}" data-b="${n}"><h3>${n}</h3><p>${d}</p>${Object.entries(figTmp).filter(([,b])=>b===n).map(([i])=>`<span class="chip small">«${FIG[i][0]}»</span>`).join('')}</button>`).join('')}</div>
+ <p style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="fgo" ${Object.keys(figTmp).length<FIG.length?'disabled':''}>Calificar</button><button class="btn alt" id="fclear">Empezar de nuevo</button></p>`}
+ ${done?`<p style="margin-top:16px;font:800 28px 'Baloo 2'">${done.filter(Boolean).length} de 5 · ${nf(figScore())}/10 <button class="btn alt" id="fre" style="margin-left:10px">Repasar (sin XP)</button></p>`:''}</div>`}
+function memorama(){if(!memSt){const d=MEM.flatMap((p,i)=>[{i,t:p[0],term:1},{i,t:p[1]}]);for(let k=d.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[d[k],d[j]]=[d[j],d[k]]}memSt={d,open:[],got:[],moves:0}}
+ const m=memSt;return `<h1>Memorama de época</h1><p class="lead">Encuentra cada palabra antigua con su significado. Parejas: <b>${m.got.length/2}/${MEM.length}</b> · Intentos: <b>${m.moves}</b>${S.mem?` · Tu mejor marca: <b>${S.mem}</b> intentos`:''}</p>
+ <div class="mem">${m.d.map((c,k)=>`<button class="mc ${m.open.includes(k)?'open':''} ${m.got.includes(k)?'got':''}" data-m="${k}" aria-label="${m.open.includes(k)||m.got.includes(k)?esc(c.t):'Carta oculta'}"><span class="in"><span class="f">?</span><span class="b ${c.term?'t':''}">${c.t}</span></span></button>`).join('')}</div>
+ <p style="text-align:center;margin-top:16px"><button class="btn alt" id="mnew">Barajar de nuevo</button></p>`}
+function avance(){const a=avg();return `<h1>Mi avance</h1><p class="lead">Tus puntajes, tus palabras descubiertas y tus insignias. Todo se guarda solo en este navegador.</p>
+ <div class="stats"><div class="stat"><b>${a===null?'—':nf(a)}</b>Promedio /10 (meta 7,5)</div><div class="stat"><b>${S.xp}</b>XP · Nivel ${lvl()+1}</div><div class="stat"><b>${Object.keys(S.read).length}/3</b>Lecturas</div><div class="stat"><b>${glSeen()}/${glTotal}</b>Palabras de época</div><div class="stat"><b>${streak()}</b>Días de racha</div></div>
+ <h2 style="margin-top:24px">Insignias</h2><div class="badges">${BADGES.map(([id,n,d,ic])=>`<div class="badge ${S.badges[id]?'on':''}"><div class="ic">${S.badges[id]?ic:'?'}</div><b>${n}</b><br><small>${d}</small></div>`).join('')}</div>
+ <h2 style="margin-top:24px">Detalle por actividad</h2><div class="card scroll"><table><thead><tr><th>Actividad</th><th>Estado</th><th>Puntaje</th></tr></thead><tbody>
+ ${TEXTS.map(t=>`<tr><td>${t.t}</td><td>${S.read[t.id]?'Leída':'Pendiente'} · ${Object.keys(t.gl).filter(w=>S.seen[t.id+'|'+w]).length}/${Object.keys(t.gl).length} palabras</td><td>${qScore(t.id)===null?'—':nf(qScore(t.id))+'/10'}</td></tr>`).join('')}
+ <tr><td>Figuras literarias</td><td>${S.fig?'Completado':'Pendiente'}</td><td>${S.fig?nf(figScore())+'/10':'—'}</td></tr><tr><td>Memorama de época</td><td>${S.mem?'Completado':'Pendiente'}</td><td>${S.mem?S.mem+' intentos':'—'}</td></tr></tbody></table></div>
+ <p style="margin-top:14px"><button class="btn alt" id="reset">Borrar mi avance</button></p>`}
+function docente(){const a=avg();const qa=(()=>{const v=TEXTS.map(t=>qScore(t.id)).filter(x=>x!==null);return v.length?Math.round(v.reduce((x,y)=>x+y,0)/v.length*10)/10:null})();
+ const rows=[[S.name+' (sesión actual)',Object.keys(S.read).length,qa,S.fig?S.fig.filter(Boolean).length+'/5':'—'],...CLASS];
+ return `<h1>Panel docente · 1.º BGU «A»</h1><p class="lead">Avance de cada estudiante. La primera fila es esta sesión; las demás son datos de ejemplo.</p>
+ <div class="stats"><div class="stat"><b>${nf(7.3)}</b>Promedio del curso</div><div class="stat"><b>78 %</b>Con 3 lecturas</div><div class="stat"><b>Crítico</b>Nivel más débil</div><div class="stat"><b style="color:var(--coral)">1</b>Necesita refuerzo</div></div>
+ <div class="card scroll" style="margin-top:16px"><table><thead><tr><th>Estudiante</th><th>Lecturas</th><th>Retos /10</th><th>Figuras</th><th>Estado</th></tr></thead><tbody>${rows.map(([n,l,q,f])=>`<tr><td>${esc(n)}</td><td>${l}/3</td><td>${q===null?'—':nf(q)}</td><td>${f}</td><td>${q===null?'Sin datos':q<7?'<b style="color:var(--coral)">Refuerzo</b>':'<b style="color:var(--mint)">Al día</b>'}</td></tr>`).join('')}</tbody></table></div>`}
+function onboarding(){return `<section class="hero" style="text-align:center;padding-bottom:30px"><h1>Bienvenido a LecturaViva</h1><p class="lead" style="margin:0 auto 14px">Una aventura por la literatura latinoamericana. Elige un apodo y un color: no necesitamos tu nombre real.</p>
+ <div class="card" style="max-width:460px;margin:0 auto;text-align:left"><label for="nick"><b>Tu apodo</b></label><input type="text" id="nick" maxlength="16" placeholder="Por ejemplo: Lectora7" value="${esc(S.name)}">
+ <p style="margin:14px 0 0"><b>Tu color</b></p><div class="avs">${AVC.map((c,i)=>`<button data-av="${i}" aria-pressed="${S.av===i}" aria-label="Color ${i+1}">${avatar(i,document.getElementById('nick')?.value||'L','width:52px;height:52px')}</button>`).join('')}</div>
+ <button class="btn" id="start" style="width:100%">¡Empezar la aventura!</button></div></section>`}
+function render(){navR();app.innerHTML=!S.name?onboarding():{mapa,lector,quiz,figuras,memorama,avance,docente}[view]();flush()}
+function go(v){view=v;word=null;qsel=null;render();scrollTo({top:0,behavior:RM?'auto':'smooth'})}
+/* events */
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.close!==undefined){b.closest('.modal').remove();if(queue.length)setTimeout(()=>queue.shift()(),250);return}
+ if(b.dataset.av){S.av=+b.dataset.av;const n=document.getElementById('nick').value;app.innerHTML=onboarding();document.getElementById('nick').value=n;return}
+ if(b.id==='start'){const n=document.getElementById('nick').value.trim();if(!n){document.getElementById('nick').focus();document.getElementById('nick').style.borderColor='var(--coral)';return}S.name=n;if(!S.days.includes(today))S.days.push(today);save();confetti();go('mapa');return}
+ if(b.dataset.v){go(b.dataset.v);return}
+ if(b.dataset.st){const i=+b.dataset.st;if(!unlocked(i)&&!STATIONS[i].done()){b.animate&&!RM&&b.animate([{transform:'translate(-50%,-50%) rotate(0)'},{transform:'translate(-50%,-50%) rotate(-6deg)'},{transform:'translate(-50%,-50%) rotate(6deg)'},{transform:'translate(-50%,-50%) rotate(0)'}],{duration:350});return}STATIONS[i].go();return}
+ if(b.dataset.open){cur=b.dataset.open;word=null;render();return}
+ if(b.dataset.w){const k=cur+'|'+b.dataset.w;word=b.dataset.w;if(!S.seen[k]){S.seen[k]=1;addXP(2,b)}render();return}
+ if(b.id==='done'){if(!S.read[cur]){S.read[cur]=1;addXP(10,b)}render();return}
+ if(b.dataset.qt){cur=b.dataset.qt;qi=0;qsel=null;render();return}
+ if(b.dataset.o!==undefined){const t=TEXTS.find(x=>x.id===cur);const r=S.quiz[cur]||[];const j=+b.dataset.o,c=t.q[qi][3];const first=qsel===null;qsel=j;
+  if(j===c){r[qi]={first};S.quiz[cur]=r;earn('q|'+cur+'|'+qi,first?LVPTS[t.q[qi][0]]:Math.round(LVPTS[t.q[qi][0]]/2),b)}render();return}
+ if(b.id==='qgo'){qi++;qsel=null;if(qi>2){qi=0;if(qDone(cur)&&qScore(cur)===10)confetti()}render();return}
+ if(b.id==='qnext'){const i=TEXTS.findIndex(x=>x.id===cur);if(i<2){cur=TEXTS[i+1].id;go('lector')}else go('figuras');return}
+ if(b.id==='qagain'){S.quiz[cur]=[];qi=0;qsel=null;render();return}
+ if(b.dataset.f!==undefined){figSel=+b.dataset.f;render();return}
+ if(b.dataset.b){if(figSel!==null){figTmp[figSel]=b.dataset.b;figSel=null;render()}return}
+ if(b.id==='fclear'){figTmp={};figSel=null;render();return}
+ if(b.id==='fgo'){const res=FIG.map((f,i)=>figTmp[i]===f[1]);const n=res.filter(Boolean).length;S.fig=res;figTmp={};earn('fig',n*8,b);if(n===5)confetti();render();return}
+ if(b.id==='fre'){S.fig=null;render();return}
+ if(b.dataset.m!==undefined){const m=memSt,k=+b.dataset.m;if(m.lock||m.open.includes(k)||m.got.includes(k))return;m.open.push(k);if(m.open.length===2)m.moves++;render();
+  if(m.open.length===2){const[a,c]=m.open;if(m.d[a].i===m.d[c].i){m.got.push(a,c);m.open=[];setTimeout(()=>{if(m.got.length===m.d.length){const best=!S.mem;if(!S.mem||m.moves<S.mem)S.mem=m.moves;if(best)addXP(Math.max(10,40-(m.moves-6)*2),document.querySelector('.mem'));confetti()}render()},350)}else{m.lock=1;setTimeout(()=>{m.open=[];m.lock=0;render()},900)}}return}
+ if(b.id==='mnew'){memSt=null;render();return}
+ if(b.id==='reset'){if(b.dataset.c){localStorage.removeItem&&(()=>{try{localStorage.removeItem('lv2')}catch(e){}})();S=fresh();memSt=null;go('mapa')}else{b.dataset.c=1;b.textContent='Toca otra vez para confirmar'}return}
+});
+document.addEventListener('dragstart',e=>{const c=e.target.closest('[data-f]');if(c){figSel=+c.dataset.f;e.dataTransfer.setData('text','x')}});
+document.addEventListener('dragover',e=>{const b=e.target.closest('.bin');if(b){e.preventDefault();b.classList.add('hot')}});
+document.addEventListener('dragleave',e=>{const b=e.target.closest('.bin');if(b)b.classList.remove('hot')});
+document.addEventListener('drop',e=>{const b=e.target.closest('.bin');if(b&&figSel!==null){e.preventDefault();figTmp[figSel]=b.dataset.b;figSel=null;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nick')document.getElementById('start').click();if(e.key==='Escape'){const m=document.querySelector('.modal');if(m)m.remove()}});
+render();
+}
+</script>
+</body>
+</html>
